@@ -12,7 +12,13 @@
   <dependency><groupId>org.openjfx</groupId><artifactId>javafx-controls</artifactId><version>${javafx.version}</version></dependency>
   <dependency><groupId>org.openjfx</groupId><artifactId>javafx-web</artifactId><version>${javafx.version}</version></dependency>
  </dependencies>
- <build><plugins>
+ <build>
+  <!-- Docker / server builds expect target/roomsync-web-1.0.0.jar -->
+  <finalName>roomsync-web-${project.version}</finalName>
+  <plugins>
+  <!-- Builds an executable jar that starts the web server (RoomSyncApplication), no JavaFX window needed -->
+  <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId><configuration><mainClass>com.roomsync.web.RoomSyncApplication</mainClass></configuration><executions><execution><goals><goal>repackage</goal></goals></execution></executions></plugin>
   <plugin><groupId>org.openjfx</groupId><artifactId>javafx-maven-plugin</artifactId><version>0.0.8</version><configuration><mainClass>com.roomsync.desktop.RoomSyncDesktopApp</mainClass></configuration></plugin>
- </plugins></build>
+ </plugins>
+ </build>
 </project>

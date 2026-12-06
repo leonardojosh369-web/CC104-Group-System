@@ -1,13 +1,15 @@
 services:
   - type: web
-    name: roomsync-web
+    name: roomsync
     runtime: docker
-    plan: free
-    healthCheckPath: /api/health
+    plan: starter            # persistent disks need a paid plan; "free" has no disk (data resets)
+    healthCheckPath: /
     envVars:
       - key: ADMIN_USER
         value: admin
       - key: ADMIN_PASSWORD
-        sync: false
-      - key: DATA_DIR
-        value: /tmp/roomsync-data
+        sync: false          # you type this in the Render dashboard, never in GitHub
+    disk:
+      name: roomsync-data
+      mountPath: /data
+      sizeGB: 1
