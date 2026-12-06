@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import java.nio.file.*;
 import java.util.*;
+import java.time.LocalDate;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 @Component
@@ -17,6 +18,27 @@ public class JsonFileStore {
  public JsonFileStore(@Value("${roomsync.data-dir:./data}") String dir) throws Exception {
   root=Paths.get(dir).toAbsolutePath().normalize(); Files.createDirectories(root);
   for(String m:MODULES) if(!Files.exists(file(m))) writeInitial(m);
+  seedDemoTenantsIfFresh();
+ }
+
+ private void seedDemoTenantsIfFresh() throws Exception {
+  ArrayNode tenants=list("tenants"), rentals=list("rentals"), rooms=list("rooms");
+  if(tenants.size()>0 || rentals.size()>0 || rooms.size()<17) return;
+  String[][] sample={
+   {"Alex Reyes","09170000001","alex.reyes@example.com","101"},{"Jamie Santos","09170000002","jamie.santos@example.com","102"},
+   {"Morgan Cruz","09170000003","morgan.cruz@example.com","103"},{"Taylor Garcia","09170000004","taylor.garcia@example.com","104"},
+   {"Casey Mendoza","09170000005","casey.mendoza@example.com","105"},{"Riley Flores","09170000006","riley.flores@example.com","106"},
+   {"Jordan Aquino","09170000007","jordan.aquino@example.com","107"},{"Sam Dela Cruz","09170000008","sam.delacruz@example.com","108"},
+   {"Avery Ramos","09170000009","avery.ramos@example.com","108"},{"Cameron Torres","09170000010","cameron.torres@example.com","109"},
+   {"Drew Castillo","09170000011","drew.castillo@example.com","110"},{"Quinn Bautista","09170000012","quinn.bautista@example.com","110"},
+   {"Parker Lim","09170000013","parker.lim@example.com","111"},{"Robin Villanueva","09170000014","robin.villanueva@example.com","111"},
+   {"Skyler Navarro","09170000015","skyler.navarro@example.com","112"},{"Emery Valdez","09170000016","emery.valdez@example.com","114"},
+   {"Finley Mercado","09170000017","finley.mercado@example.com","114"}
+  };
+  LocalDate today=LocalDate.now(); Map<String,ObjectNode> byRoom=new HashMap<>();
+  for(JsonNode n:rooms) byRoom.put(n.path("roomNumber").asText(),(ObjectNode)n);
+  for(String[] x:sample){ObjectNode room=byRoom.get(x[3]);if(room==null)continue;double rate=room.path("rate").asDouble();ObjectNode t=mapper.createObjectNode();t.put("name",x[0]);t.put("contact",x[1]);t.put("email",x[2]);t.put("gender","Other");t.put("roomNumber",x[3]);t.put("monthlyRent",rate);t.put("moveIn",today.minusDays(20).toString());t.put("moveOut",today.plusMonths(5).toString());t.put("status","Active");t.put("registrationType","Sample tenant");if(!t.hasNonNull("id"))t.put("id",UUID.randomUUID().toString());tenants.add(t);ObjectNode rental=mapper.createObjectNode();rental.put("id",UUID.randomUUID().toString());rental.put("tenantId",t.path("id").asText());rental.put("tenantName",x[0]);rental.put("roomNumber",x[3]);rental.put("monthlyRent",rate);rental.put("deposit",rate);rental.put("depositRequired",rate);rental.put("depositPaid",rate);rental.put("depositBalance",0);rental.put("depositType","Walk-in · 100% of room price");rental.put("moveIn",today.minusDays(20).toString());rental.put("moveOut",today.plusMonths(5).toString());rental.put("status","Active");rentals.add(rental);room.put("occupants",room.path("occupants").asInt()+1);room.put("status",room.path("occupants").asInt()>=room.path("capacity").asInt(1)?"Occupied":"Available");}
+  mapper.writerWithDefaultPrettyPrinter().writeValue(file("tenants").toFile(),tenants);mapper.writerWithDefaultPrettyPrinter().writeValue(file("rentals").toFile(),rentals);mapper.writerWithDefaultPrettyPrinter().writeValue(file("rooms").toFile(),rooms);
  }
  private Path file(String m){ if(!MODULES.contains(m)) throw new IllegalArgumentException("Unknown module: "+m); return root.resolve(m+".json"); }
  private void writeInitial(String m)throws Exception{

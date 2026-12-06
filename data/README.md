@@ -108,7 +108,7 @@ The default sample inventory contains two rooms for each of the five preference 
 - Reports include recorded expenses and a simple net cash-flow figure (collections less recorded expenses).
 - Rental records can generate a printable agreement draft for review and signatures.
 - Settings includes a JSON data-backup download (password hashes and administrator settings are intentionally excluded).
-- Room inventory starts with 20 sample rooms on a fresh installation. Existing installations can use **Ensure 20 sample rooms**; it only adds missing sample room numbers and does not overwrite existing rooms.
+- A fresh installation starts with the built-in 20-room inventory and 17 demo tenants assigned across available rooms. Demo tenants are created only when both tenant and rental records are empty; existing records are not overwritten. The old **Ensure 20 sample rooms** action has been removed.
 
 The sample inventory includes Solo Bedroom, Studio Type Room, Apartment, Shared Bedroom, Shared Studio Type Room, and Dormitory. Rates are demonstration values in Philippine pesos and should be adjusted to the actual property.
 
@@ -124,3 +124,11 @@ The sample inventory includes Solo Bedroom, Studio Type Room, Apartment, Shared 
 7. **Settings** — administrator account, backup, and activity log.
 
 The navigation consolidation changes only the interface. It does not delete the underlying JSON modules or their existing records.
+
+
+## Tenant check-in and security deposits
+
+- New occupants are created through **Tenants → Add Tenant / Check-in**. This single workflow creates the tenant and active rental, assigns the room, updates occupancy, and records any initial rent payment.
+- Walk-in check-ins require a security deposit equal to 100% of the selected room monthly price. The required amount is filled automatically from the selected room.
+- Reservation check-ins require at least 50% of the selected room monthly price as the security deposit before the reservation can be served.
+- Required deposit, amount received, and remaining deposit balance are stored separately from rent payments.
