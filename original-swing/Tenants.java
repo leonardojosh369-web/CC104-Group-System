@@ -141,11 +141,12 @@ class TenantPanel extends JPanel implements Refreshable {
         banner.add(addTitle);
         card.add(banner, BorderLayout.NORTH);
 
-        String[] labels = {"Full Name", "Contact Number", "Email", "Gender", "Emergency Contact",
-                "Address", "Room Number", "Monthly Rent", "Move-in Date (yyyy-mm-dd)",
-                "Expected Checkout (yyyy-mm-dd)", "Rent Due Day (1-31)", "Status"};
-        JComponent[] fields = {fName, fContact, fEmail, gender, fEmergency, fAddress,
-                fRoom, fRent, fMoveIn, fCheckout, fDueDay, status};
+        // Tenant registration is limited to personal information. Room assignment,
+        // rental dates, payment details and check-in status are managed in their
+        // respective modules (Reservations / Rentals & Check-In/Out).
+        String[] labels = {"Full Name", "Contact Number", "Email", "Gender",
+                "Emergency Contact", "Address"};
+        JComponent[] fields = {fName, fContact, fEmail, gender, fEmergency, fAddress};
         JPanel formFields = new JPanel(new GridLayout(labels.length, 1, 0, 7));
         formFields.setOpaque(false);
         // A fixed preferred content height guarantees that the scroll pane can
@@ -168,7 +169,7 @@ class TenantPanel extends JPanel implements Refreshable {
         formWrap.setBorder(new EmptyBorder(0, 17, 0, 17));
         formWrap.add(formFields, BorderLayout.NORTH);
 
-        // Keep all 12 tenant fields accessible on shorter screens.
+        // Keep all personal-information fields accessible on shorter screens.
         JScrollPane formScroll = new JScrollPane(formWrap,
                 JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -398,46 +399,27 @@ class TenantPanel extends JPanel implements Refreshable {
     private void loadForm(Tenant t) {
         fName.setText(t.name); fContact.setText(t.contact); fEmail.setText(t.email);
         gender.setSelectedItem(t.gender); fEmergency.setText(t.emergency); fAddress.setText(t.address);
-        fRoom.setText(t.roomNumber.equals("-") ? "" : t.roomNumber);
-        fRent.setText(String.valueOf((int) t.monthlyRent));
-        fMoveIn.setText(DateUtil.fmt(t.moveIn)); fCheckout.setText(DateUtil.fmt(t.expectedCheckout));
-        fDueDay.setText(String.valueOf(t.rentDueDay)); status.setSelectedItem(t.status);
+        // Rental and check-in fields are intentionally not editable here.
     }
 
     private void clearForm() {
         selected = null; fName.setText(""); fContact.setText(""); fEmail.setText("");
-        fEmergency.setText(""); fAddress.setText(""); fRoom.setText(""); fRent.setText("");
-        fMoveIn.setText(""); fCheckout.setText(""); fDueDay.setText("1");
-        status.setSelectedIndex(0); table.clearSelection();
+        fEmergency.setText(""); fAddress.setText(""); table.clearSelection();
     }
 
     private String validateForm() {
         if (fName.getText().trim().isEmpty()) return "Full Name is required.";
         if (fContact.getText().trim().isEmpty()) return "Contact Number is required.";
-        try { if (Double.parseDouble(fRent.getText().trim()) < 0) return "Monthly Rent cannot be negative."; }
-        catch (NumberFormatException ex) { return "Monthly Rent must be a number."; }
-        int dd;
-        try { dd = Integer.parseInt(fDueDay.getText().trim());
-            if (dd < 1 || dd > 31) return "Rent Due Day must be between 1 and 31."; }
-        catch (NumberFormatException ex) { return "Rent Due Day must be a number (1-31)."; }
-        if (!fMoveIn.getText().trim().isEmpty())
-            try { LocalDate.parse(fMoveIn.getText().trim()); }
-            catch (Exception ex) { return "Move-in Date must be yyyy-mm-dd."; }
-        if (!fCheckout.getText().trim().isEmpty())
-            try { LocalDate.parse(fCheckout.getText().trim()); }
-            catch (Exception ex) { return "Checkout Date must be yyyy-mm-dd or empty."; }
         return null;
     }
 
     private void addTenant() {
         String err = validateForm();
         if (err != null) { error(err); return; }
+        // New tenant records contain personal details only. Rental information
+        // is filled in later through the reservation and check-in workflow.
         Tenant t = new Tenant(DataStore.I.nextTenantId(), fName.getText().trim(), fContact.getText().trim(),
-                (String) gender.getSelectedItem(), fRoom.getText().trim().isEmpty() ? "-" : fRoom.getText().trim(),
-                Double.parseDouble(fRent.getText().trim()),
-                fMoveIn.getText().trim().isEmpty() ? null : LocalDate.parse(fMoveIn.getText().trim()),
-                fCheckout.getText().trim().isEmpty() ? null : LocalDate.parse(fCheckout.getText().trim()),
-                Integer.parseInt(fDueDay.getText().trim()), (String) status.getSelectedItem());
+                (String) gender.getSelectedItem(), "-", 0.0, null, null, 1, "Reserved");
         t.email = fEmail.getText().trim(); t.emergency = fEmergency.getText().trim(); t.address = fAddress.getText().trim();
         DataStore.I.tenants.add(t);
         DataStore.I.log("Added new tenant " + t.name + " (" + t.id + ")");
@@ -452,12 +434,6 @@ class TenantPanel extends JPanel implements Refreshable {
         selected.name = fName.getText().trim(); selected.contact = fContact.getText().trim();
         selected.email = fEmail.getText().trim(); selected.gender = (String) gender.getSelectedItem();
         selected.emergency = fEmergency.getText().trim(); selected.address = fAddress.getText().trim();
-        selected.roomNumber = fRoom.getText().trim().isEmpty() ? "-" : fRoom.getText().trim();
-        selected.monthlyRent = Double.parseDouble(fRent.getText().trim());
-        selected.moveIn = fMoveIn.getText().trim().isEmpty() ? null : LocalDate.parse(fMoveIn.getText().trim());
-        selected.expectedCheckout = fCheckout.getText().trim().isEmpty() ? null : LocalDate.parse(fCheckout.getText().trim());
-        selected.rentDueDay = Integer.parseInt(fDueDay.getText().trim());
-        selected.status = (String) status.getSelectedItem();
         DataStore.I.log("Updated tenant information for " + selected.name);
         success("Tenant updated successfully."); refresh();
     }

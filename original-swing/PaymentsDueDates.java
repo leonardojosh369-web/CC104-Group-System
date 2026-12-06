@@ -64,9 +64,8 @@ class PaymentPanel extends JPanel implements Refreshable {
         JButton upd = Theme.button("Update Payment", Theme.ORANGE, 130); upd.addActionListener(e -> update());
         JButton del = Theme.button("Delete", Theme.RED); del.addActionListener(e -> delete());
         JButton clr = Theme.button("Clear", Theme.MUTED); clr.addActionListener(e -> resetForm());
-        JButton rcp = Theme.button("Receipt", Theme.GREEN); rcp.addActionListener(e -> receipt());
         JButton view = Theme.button("View Details", Theme.NAVY2, 130); view.addActionListener(e -> view());
-        btns.add(rec); btns.add(upd); btns.add(del); btns.add(clr); btns.add(rcp); btns.add(view);
+        btns.add(rec); btns.add(upd); btns.add(del); btns.add(clr); btns.add(view);
         form.add(btns, BorderLayout.SOUTH);
 
         table.getSelectionModel().addListSelectionListener(e -> {
@@ -246,24 +245,6 @@ class PaymentPanel extends JPanel implements Refreshable {
                 "\nDue Date: " + selected.dueDate + "\nPayment Date: " + DateUtil.fmt(selected.paymentDate) +
                 "\nRent Period: " + selected.period + "\nMethod: " + selected.method +
                 "\nStatus: " + selected.status(), "Payment Details", JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    private void receipt() {
-        if (selected == null) { msg("Select a payment to generate a receipt.", true); return; }
-        Payment p = selected;
-        JTextArea t = new JTextArea(18, 36);
-        t.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        t.setEditable(false);
-        t.setText(String.format(
-                "================================%n     BOARDING HOUSE RECEIPT%n   BHMS - Official Receipt%n================================%n" +
-                        "Receipt No : %s%nTenant     : %s%nRoom       : %s%nRent Period: %s%n--------------------------------%n" +
-                        "Amount Due : %s%nAmount Paid: %s%nBalance    : %s%nPayment    : %s%nMethod     : %s%n--------------------------------%n" +
-                        "Status     : %s%n     Thank you for your payment!%n================================%n",
-                p.id, p.tenantName, p.roomNumber, p.period, Theme.money(p.amountDue), Theme.money(p.amountPaid),
-                Theme.money(p.remainingBalance()), DateUtil.fmt(p.paymentDate), p.method, p.status()));
-        t.setCaretPosition(0);
-        JOptionPane.showMessageDialog(this, new JScrollPane(t), "Payment Receipt",
-                JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void msg(String m, boolean err) {
