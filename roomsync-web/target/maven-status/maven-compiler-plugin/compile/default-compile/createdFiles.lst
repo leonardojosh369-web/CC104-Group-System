@@ -1,0 +1,3 @@
+com\roomsync\web\JsonFileStore.class
+com\roomsync\web\WebController.class
+com\roomsync\web\RoomSyncApplication.class
