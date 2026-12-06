@@ -87,7 +87,7 @@ curl http://localhost:8080/api/health
 
 ## Tenant and rental panel separation
 
-The Tenants panel now stores personal/contact details only. Room assignment, monthly rent, deposits, initial payments, move-in dates, and contract dates are managed in Rentals. Existing tenant JSON properties are retained for backward compatibility; editing a tenant merges changed profile fields into the existing record instead of replacing the record and deleting older fields. New tenant profiles are created with the `Registered` status and can then be selected when creating a rental.
+The Tenants panel now stores personal/contact details only. Room assignment, monthly rent, deposits, initial payments, Move-in Date and Move-out Date are managed in Rentals. Existing tenant JSON properties are retained for backward compatibility; editing a tenant merges changed profile fields into the existing record instead of replacing the record and deleting older fields. New tenant profiles are created with the `Registered` status and can then be selected when creating a rental.
 
 The ZIP intentionally does not contain the live deployment's JSON records. Existing room and tenant data live in the server's configured `DATA_DIR`; back up the deployed data before redeploying, especially when using Render Free because its filesystem is ephemeral.
 

@@ -18,3 +18,5 @@ button,input,select,textarea{max-width:100%}button:focus-visible,a:focus-visible
 @media(hover:none){.room-card:hover,.primary:hover{transform:none;box-shadow:none}}
 @media print{.sidebar,.sidebar-backdrop,.topbar,.head-actions,.mobile-menu,.toast,.modal{display:none!important}.main{margin:0!important}.content{padding:0!important;max-width:none}.page-viewport{overflow:visible;min-height:0}.panel,.stat{box-shadow:none;break-inside:avoid}.table-wrap{overflow:visible}table{white-space:normal;min-width:0}body{background:#fff}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.subtabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.subtabs button{border:1px solid var(--line);background:#fff;color:#68758a;border-radius:8px;padding:9px 13px;font-size:11px;font-weight:700}.subtabs button.selected{background:#efeeff;border-color:#d9d5ff;color:var(--purple)}
