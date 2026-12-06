@@ -8,6 +8,7 @@ A browser-based RoomSync implementation built with Java 17, Spring Boot, Maven, 
 - Responsive workspace with Overview, Tenants, Rooms, Rentals, Payments, Due Dates, Reports, Reservation Queue, Calendar, Rental History, Activity Log, Checkout Records, and Settings.
 - Dashboard metrics and charts calculated from persisted tenant, room, rental, payment, and activity records.
 - Room cards with configurable monthly rates and occupancy details.
+- Reservation preferences let applicants choose Solo room (Solo Bedroom, Studio Type Room, or Apartment) or Shared room (Shared Bedroom or Shared Studio Type Room). Available matching room suggestions are shown, and queue assignment enforces the selected room type.
 - Tenant registration resolves the selected room's rate on the server, creates the rental record, and marks the room occupied. The agreed tenant/rental rate is stored separately from the room's future configured rate.
 - Prevents assignment to a room that is not available.
 - Payment amount validation, outstanding-balance and due-date views, report printing, and CSV export.
@@ -89,3 +90,24 @@ curl http://localhost:8080/api/health
 The Tenants panel now stores personal/contact details only. Room assignment, monthly rent, deposits, initial payments, move-in dates, and contract dates are managed in Rentals. Existing tenant JSON properties are retained for backward compatibility; editing a tenant merges changed profile fields into the existing record instead of replacing the record and deleting older fields. New tenant profiles are created with the `Registered` status and can then be selected when creating a rental.
 
 The ZIP intentionally does not contain the live deployment's JSON records. Existing room and tenant data live in the server's configured `DATA_DIR`; back up the deployed data before redeploying, especially when using Render Free because its filesystem is ephemeral.
+
+
+### Sample room inventory
+On a fresh installation, RoomSync automatically creates 10 sample rooms (2 each of Solo Bedroom, Shared Bedroom, Dormitory, Studio Type Room, and Apartment). They are all marked Available with zero occupants so they can be used for testing. Existing `rooms.json` files are never overwritten; existing room and tenant data is preserved.
+
+### Room preference workflow
+When creating a reservation, choose either **Solo room** or **Shared room**. Solo applicants can select Solo Bedroom, Studio Type Room, or Apartment. Shared applicants can select Shared Bedroom or Shared Studio Type Room. RoomSync displays available rooms matching the selected type and only allows the FIFO queue assignment to use a matching room. If no matching room is available, the applicant remains waiting rather than being assigned an unsuitable room.
+
+The default sample inventory contains two rooms for each of the five preference types. This seed inventory is created only when `rooms.json` does not exist; existing room records are not overwritten.
+
+
+## Additional management features
+
+- Maintenance module for repair requests, priorities, assignment, costs, and completion status.
+- Expenses module for utilities, supplies, cleaning, maintenance, and other operating costs.
+- Reports include recorded expenses and a simple net cash-flow figure (collections less recorded expenses).
+- Rental records can generate a printable agreement draft for review and signatures.
+- Settings includes a JSON data-backup download (password hashes and administrator settings are intentionally excluded).
+- Room inventory starts with 20 sample rooms on a fresh installation. Existing installations can use **Ensure 20 sample rooms**; it only adds missing sample room numbers and does not overwrite existing rooms.
+
+The sample inventory includes Solo Bedroom, Studio Type Room, Apartment, Shared Bedroom, Shared Studio Type Room, and Dormitory. Rates are demonstration values in Philippine pesos and should be adjusted to the actual property.
