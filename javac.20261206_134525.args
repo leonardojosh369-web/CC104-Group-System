@@ -1,0 +1,10 @@
+-proc:none
+-Xmaxerrs
+5000
+-d
+/tmp/roomsync-javac
+src/main/java/boardinghouse/Models.java
+src/main/java/boardinghouse/DataStore.java
+src/main/java/boardinghouse/SwingLogicBridge.java
+src/main/java/com/roomsync/web/RoomSyncDataStore.java
+src/main/java/com/roomsync/web/WebController.java

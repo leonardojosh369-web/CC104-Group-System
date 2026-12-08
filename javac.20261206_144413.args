@@ -1,0 +1,13 @@
+-Xmaxerrs
+1000
+-d
+/tmp/roomsync-javac
+src/main/java/boardinghouse/SwingLogicBridge.java
+src/main/java/boardinghouse/Models.java
+src/main/java/boardinghouse/DataStore.java
+src/main/java/com/roomsync/desktop/RoomSyncDesktopApp.java
+src/main/java/com/roomsync/web/WebController.java
+src/main/java/com/roomsync/web/RoomSyncApplication.java
+src/main/java/com/roomsync/web/LateFeeCalculator.java
+src/main/java/com/roomsync/web/RoomSyncDataStore.java
+src/main/java/com/roomsync/web/ShortTermExtensionCalculator.java

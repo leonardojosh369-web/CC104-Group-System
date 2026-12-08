@@ -1,0 +1,6 @@
+-Xmaxerrs
+20
+-d
+/tmp/roomsync-javac
+src/main/java/com/roomsync/web/WebController.java
+src/main/java/com/roomsync/web/RoomSyncDataStore.java
